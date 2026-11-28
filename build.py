@@ -716,6 +716,112 @@ def build_opencode():
             f.write("\n")
 
 
+# --- Pi -------------------------------------------------------------------
+def pi_theme(name, s, appearance):
+    """Build a Pi coding-agent theme from one Coba scheme."""
+    bg = hx(s, "background")
+    tint = 0.12 if appearance == "light" else 0.18
+    vars = {
+        slot: sharp(s, slot) for slot in (
+            "background", "foreground", "bold", "cursor", "selection", "link",
+            "guide", "comment", "panel", "line",
+            "ansi1", "ansi2", "ansi3", "ansi4", "ansi5", "ansi6", "ansi8",
+            "ansi9", "ansi10", "ansi11", "ansi12", "ansi13", "ansi14",
+        )
+    }
+    vars.update({
+        "error": sharp(s, "ansi1"),
+        "mark": sharp(s, "ansi11"),
+        "searchBg": "#" + mix(bg, hx(s, "ansi11"), tint + 0.08),
+        "customBg": "#" + mix(bg, hx(s, "ansi5"), tint),
+        "toolSuccessBg": "#" + mix(bg, hx(s, "ansi2"), tint),
+        "toolErrorBg": "#" + mix(bg, hx(s, "ansi1"), tint),
+        "toolOutputInk": "#" + mix(
+            hx(s, "comment"), hx(s, "foreground"), 0.20 if appearance == "light" else 0.80
+        ),
+    })
+    colors = {
+        "accent": "cursor",
+        "border": "comment",
+        "borderAccent": "cursor",
+        "borderMuted": "guide",
+        "success": "ansi2",
+        "error": "error",
+        "warning": "ansi3",
+        "muted": "comment",
+        "dim": "comment",
+        "text": "foreground",
+        "thinkingText": "comment",
+        "scrollbarTrack": "line",
+        "scrollbarThumb": "comment",
+        "selectedBg": "selection",
+        "searchMatchBg": "searchBg",
+        "searchMatchText": "foreground",
+        "userMessageBg": "panel",
+        "userMessageText": "foreground",
+        "customMessageBg": "customBg",
+        "customMessageText": "foreground",
+        "customMessageLabel": "ansi5",
+        "toolPendingBg": "panel",
+        "toolSuccessBg": "toolSuccessBg",
+        "toolErrorBg": "toolErrorBg",
+        "toolTitle": "foreground",
+        "toolOutput": "toolOutputInk",
+        "mdHeading": "ansi4",
+        "mdLink": "link",
+        "mdLinkUrl": "comment",
+        "mdCode": "ansi2",
+        "mdCodeBlock": "foreground",
+        "mdCodeBlockBorder": "comment",
+        "mdQuote": "comment",
+        "mdQuoteBorder": "guide",
+        "mdHr": "guide",
+        "mdListBullet": "ansi4",
+        "toolDiffAdded": "ansi2",
+        "toolDiffRemoved": "ansi1",
+        "toolDiffContext": "comment",
+        "syntaxComment": "comment",
+        "syntaxKeyword": "ansi1",
+        "syntaxFunction": "ansi4",
+        "syntaxVariable": "foreground",
+        "syntaxString": "ansi2",
+        "syntaxNumber": "ansi5",
+        "syntaxType": "ansi6",
+        "syntaxOperator": "comment",
+        "syntaxPunctuation": "foreground",
+        "thinkingOff": "comment",
+        "thinkingMinimal": "ansi8",
+        "thinkingLow": "ansi4",
+        "thinkingMedium": "ansi6",
+        "thinkingHigh": "ansi5",
+        "thinkingXhigh": "ansi13",
+        "thinkingMax": "ansi9",
+        "bashMode": "ansi2",
+    }
+    return {
+        "$schema": "https://pi.dev/schemas/theme.schema.json",
+        "name": name,
+        "appearance": appearance,
+        "vars": vars,
+        "colors": colors,
+        "export": {"pageBg": "background", "cardBg": "panel", "infoBg": "searchBg"},
+    }
+
+
+def build_pi():
+    out = os.path.join(HERE, "pi")
+    os.makedirs(out, exist_ok=True)
+    for slug, name, appearance in (
+        ("coba-wax", "coba wax", "light"),
+        ("coba-pine", "coba pine", "dark"),
+        ("coba-dawn", "coba dawn", "light"),
+        ("coba-dusk", "coba dusk", "dark"),
+    ):
+        with open(os.path.join(out, slug + ".json"), "w") as f:
+            json.dump(pi_theme(slug, SCHEMES[name], appearance), f, indent=2)
+            f.write("\n")
+
+
 # --- Glow -----------------------------------------------------------------
 def glow_theme(s):
     def color(slot, **style):
@@ -1123,10 +1229,11 @@ if __name__ == "__main__":
     build_vscode()
     build_micro()
     build_opencode()
+    build_pi()
     build_glow()
     build_octarine()
     build_previews()
     build_palette_json()
     build_velocity_snippet()
     build_contrast()
-    print("built iterm/, vscode/themes/, micro/colorschemes/, opencode/, glow/, octarine/, obsidian/snippets/, assets/, palette.json, CONTRAST.md", "(contrast ok)" if ok else "(see warnings)")
+    print("built iterm/, vscode/themes/, micro/colorschemes/, opencode/, pi/, glow/, octarine/, obsidian/snippets/, assets/, palette.json, CONTRAST.md", "(contrast ok)" if ok else "(see warnings)")

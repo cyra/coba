@@ -61,6 +61,20 @@ cp opencode/*.json ~/.config/opencode/themes/
 Run `/theme` and pick **coba** for wax/pine or **coba-cool** for dawn/dusk.
 Each follows the light/dark mode OpenCode detects from the terminal.
 
+**Pi**
+
+Add the generated theme directory to `~/.pi/agent/settings.json`:
+
+```json
+{
+  "themes": ["/path/to/coba/pi"],
+  "theme": "coba-wax/coba-pine"
+}
+```
+
+Use `coba-dawn/coba-dusk` for the cool pair. Restart Pi or run `/reload`
+after rebuilding the themes.
+
 **Glow**
 
 ```sh

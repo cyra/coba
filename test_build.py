@@ -93,6 +93,41 @@ def test_opencode_themes_are_complete_and_resolvable():
                 assert reference in output["defs"], f"unresolved colour {reference}"
 
 
+def test_pi_themes_are_complete_resolvable_and_readable():
+    for slug, name, appearance in (
+        ("coba-wax", "coba wax", "light"),
+        ("coba-pine", "coba pine", "dark"),
+        ("coba-dawn", "coba dawn", "light"),
+        ("coba-dusk", "coba dusk", "dark"),
+    ):
+        path = Path(b.HERE, "pi", slug + ".json")
+        output = json.loads(path.read_text(encoding="utf-8"))
+        assert output == b.pi_theme(slug, b.SCHEMES[name], appearance)
+        assert output["name"] == slug and output["appearance"] == appearance
+        assert len(output["colors"]) == 56
+
+        variables = output["vars"]
+        for value in (*output["colors"].values(), *output["export"].values()):
+            assert value in variables or value.startswith("#"), f"unresolved Pi colour {value}"
+
+        def resolved(value):
+            return variables.get(value, value)[1:]
+
+        surfaces = [
+            ("userMessageText", "userMessageBg"),
+            ("customMessageText", "customMessageBg"),
+            ("toolTitle", "toolPendingBg"),
+            ("toolTitle", "toolSuccessBg"),
+            ("toolTitle", "toolErrorBg"),
+            ("toolOutput", "toolPendingBg"),
+            ("toolOutput", "toolSuccessBg"),
+            ("toolOutput", "toolErrorBg"),
+        ]
+        for ink, ground in surfaces:
+            ratio = b.contrast(resolved(output["colors"][ink]), resolved(output["colors"][ground]))
+            assert ratio >= 4.5, (slug, ink, ground, ratio)
+
+
 def test_glow_text_contrast():
     for name, scheme in b.SCHEMES.items():
         path = Path(b.HERE, "glow", name.replace(" ", "-") + ".json")
